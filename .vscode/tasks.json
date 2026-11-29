@@ -3,12 +3,16 @@
     "tasks": [
         {
             "label": "Start Debot",
-            "type": "shell",
-            "command": "./start",
+            "type": "process",
+            "command": "python3",
+            "args": ["${workspaceFolder}/start.py"],
+            "windows": {
+                "command": "py",
+                "args": ["-3.13", "${workspaceFolder}/start.py"]
+            },
             "options": {
                 "cwd": "${workspaceFolder}"
             },
-            "isBackground": true,
             "group": {
                 "kind": "build",
                 "isDefault": true

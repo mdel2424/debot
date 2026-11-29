@@ -6,16 +6,30 @@ continue in the Python backend when the browser tab closes.
 
 ## Quick Start
 
-Use Python 3.13 (see `.python-version`) and Node 22.12+ or Node 20.19+.
-From the repository root, run one command (no manual `venv` activation needed):
+1. Install [Python 3.13](https://www.python.org/downloads/) and [Node.js 24 LTS](https://nodejs.org/en/download) with npm. Open a new terminal after installing. The launcher also accepts Python 3.12+ and Node 22.12+ or 20.19+ within Node 20.
+2. Clone or extract Debot, then open a terminal in the folder containing `start.py`.
+3. Run the command for your OS:
 
-```bash
-./start
+```powershell
+# Windows (PowerShell or Command Prompt)
+py -3.13 start.py
 ```
 
-This automatically uses `.venv` (creating it and installing dependencies on first run if needed), starts both the FastAPI backend (`http://127.0.0.1:8000`) and the Vite frontend (`http://127.0.0.1:5173`), opens Debot in your browser, and stops both cleanly on `Ctrl+C`. Use `./start --no-open` to skip opening the browser. In VS Code, you can also run the default **Start Debot** task (`Ctrl+Shift+B`).
+```bash
+# macOS or Linux
+python3 start.py
+```
 
-Vite proxies `/api` to the backend. For a separate API origin, set
+The launcher creates `.venv`, installs Python and Node dependencies plus Playwright Firefox, and opens Debot at the printed URL (usually <http://127.0.0.1:5173>). An occupied port gets a free replacement. You do not need to activate the virtualenv or install Firefox separately. The first run needs internet access. Use `Ctrl+C` to stop both servers; closing the browser leaves the servers running.
+
+- Append `--setup-only` to install without starting the app, or `--no-open` to start without opening a browser.
+- On Linux, if Firefox reports missing system libraries, run `python3 start.py --setup-only --with-deps`, then start normally. The [Playwright system dependency installer](https://playwright.dev/python/docs/browsers#install-system-dependencies) may ask for an administrator password.
+- If Linux reports that `ensurepip` or `venv` is unavailable, install the venv package for your Python interpreter (for example, `python3-venv` for the default Python on Debian or Ubuntu). If `.venv` was copied from another machine or no longer starts, rename it and rerun the launcher.
+- On macOS and Linux, `./start` is a shortcut. In VS Code, run **Start Debot** from **Terminal → Run Task**.
+
+The launcher wires Vite's `/api` proxy to the backend automatically. If starting
+Vite manually, set `DEBOT_BACKEND_URL` to override its default backend at
+`http://127.0.0.1:8000`. For a separate browser-facing API origin, set
 `VITE_API_BASE` and the backend's `DEBOT_ALLOWED_ORIGINS`.
 A production frontend needs an `/api` reverse proxy or an explicit API base.
 
@@ -91,7 +105,9 @@ A production frontend needs an `/api` reverse proxy or an explicit API base.
 
 ## Verification
 
-From the repository root:
+From the repository root (use `.\.venv\Scripts\python.exe` in place of
+`.venv/bin/python` on Windows; set test environment variables with
+`$env:NAME = 'value'` in PowerShell):
 
 ```bash
 .venv/bin/python -m unittest discover -s backend/tests
