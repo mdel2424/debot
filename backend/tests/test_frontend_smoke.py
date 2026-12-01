@@ -17,6 +17,10 @@ V4_SELLERS = {
     "easyeddiesvintage", "rudra_19", "jpazcloset", "mtl_finepieces",
     "kittycloset05", "sjthr1fts", "hiddenrags", "spotmarkedx", "inkloom", "width",
 }
+V5_SELLERS = {
+    "tabletopthrifts", "cultvrevaultshop", "sweetlikevtg", "wrldgarments",
+    "crown_clothing", "rainyfinds_", "krownvintage", "gmood_514", "outofcomission",
+}
 
 
 @unittest.skipUnless(os.getenv('DEBOT_FRONTEND_URL'), 'Set DEBOT_FRONTEND_URL to run browser regressions.')
@@ -28,7 +32,7 @@ class FrontendSmokeTest(unittest.TestCase):
         self.context.set_default_timeout(10000)
         self.context.add_init_script("""
             if (!localStorage.getItem('debot.followingAccounts.v1')) {
-                localStorage.setItem('debot.sellerAdditions.version', '4');
+                localStorage.setItem('debot.sellerAdditions.version', '5');
                 localStorage.setItem('debot.followingAccounts.v1', JSON.stringify([
                     {username: 'fixture_one', name: 'Fixture One'},
                     {username: 'fixture_two', name: 'Fixture Two'}
@@ -423,11 +427,11 @@ class FrontendSmokeTest(unittest.TestCase):
             }
         """)
         self.page.goto(self.url)
-        self.page.wait_for_function("localStorage.getItem('debot.sellerAdditions.version') === '4'")
+        self.page.wait_for_function("localStorage.getItem('debot.sellerAdditions.version') === '5'")
         sellers = self.page.evaluate("JSON.parse(localStorage.getItem('debot.followingAccounts.v1'))")
         expected_usernames = {
             'fixture_one', 'theloopmtl', 'thriftsnspliffs', 'mountainvintagethrifts',
-            'secondlifeinc', 'vintagebysherman', *V4_SELLERS,
+            'secondlifeinc', 'vintagebysherman', *V4_SELLERS, *V5_SELLERS,
         }
         self.assertEqual(len(sellers), len(expected_usernames))
         self.assertEqual(sellers[0], {'username': 'fixture_one', 'name': 'My Custom Name'})
@@ -442,6 +446,27 @@ class FrontendSmokeTest(unittest.TestCase):
         self.assertEqual(self.page.locator('.seller-row-card').count(), len(expected_usernames) - 2 + len(RETAILER_NAMES))
         self.assertEqual(self.errors, [])
 
+    def test_latest_seller_update_adds_only_missing_handles_and_preserves_custom_names(self):
+        self.context.add_init_script("""
+            if (!localStorage.getItem('fixture_migration_seeded')) {
+                localStorage.setItem('debot.followingAccounts.v1', JSON.stringify([
+                    {username: 'fixture_one', name: 'My Custom Seller'},
+                    {username: 'rainyfinds_', name: 'My Rainy Finds Name'}
+                ]));
+                localStorage.setItem('debot.sellerAdditions.version', '4');
+                localStorage.setItem('fixture_migration_seeded', '1');
+            }
+        """)
+        self.page.goto(self.url)
+        self.page.wait_for_function("localStorage.getItem('debot.sellerAdditions.version') === '5'")
+        sellers = self.page.evaluate("JSON.parse(localStorage.getItem('debot.followingAccounts.v1'))")
+        self.assertEqual(sellers[:2], [
+            {'username': 'fixture_one', 'name': 'My Custom Seller'},
+            {'username': 'rainyfinds_', 'name': 'My Rainy Finds Name'},
+        ])
+        self.assertEqual(len(sellers), 1 + len(V5_SELLERS))
+        self.assertEqual({seller['username'] for seller in sellers[2:]}, V5_SELLERS - {'rainyfinds_'})
+
     def test_second_seller_update_preserves_removals_and_existing_custom_names(self):
         self.context.add_init_script("""
             if (!localStorage.getItem('fixture_migration_seeded')) {
@@ -454,15 +479,15 @@ class FrontendSmokeTest(unittest.TestCase):
             }
         """)
         self.page.goto(self.url)
-        self.page.wait_for_function("localStorage.getItem('debot.sellerAdditions.version') === '4'")
+        self.page.wait_for_function("localStorage.getItem('debot.sellerAdditions.version') === '5'")
         sellers = self.page.evaluate("JSON.parse(localStorage.getItem('debot.followingAccounts.v1'))")
         self.assertEqual(sellers[:3], [
             {'username': 'fixture_one', 'name': 'My Custom Seller'},
             {'username': 'secondlifeinc', 'name': 'My Second Life Name'},
             {'username': 'vintagebysherman', 'name': 'Vintage by Sherman'},
         ])
-        self.assertEqual({s['username'] for s in sellers[3:]}, V4_SELLERS)
-        self.assertEqual(self.page.locator('.seller-row-card').count(), 3 + len(V4_SELLERS) + len(RETAILER_NAMES))
+        self.assertEqual({s['username'] for s in sellers[3:]}, V4_SELLERS | V5_SELLERS)
+        self.assertEqual(self.page.locator('.seller-row-card').count(), 3 + len(V4_SELLERS | V5_SELLERS) + len(RETAILER_NAMES))
         self.assertEqual(self.errors, [])
 
     def test_removed_sellers_leave_saved_lists_and_workspaces_without_resetting_other_results(self):
@@ -489,7 +514,7 @@ class FrontendSmokeTest(unittest.TestCase):
             }
         """)
         self.page.goto(self.url)
-        self.page.wait_for_function("localStorage.getItem('debot.sellerAdditions.version') === '4'")
+        self.page.wait_for_function("localStorage.getItem('debot.sellerAdditions.version') === '5'")
         self.page.wait_for_function("""Object.values(JSON.parse(localStorage.getItem('debot.pageWorkspaces.v1')))
             .every(workspace => !workspace.sellerRows.some(row => ['former_vintage', 'gwoodsgear', 'jizzypantthrifts'].includes(row.seller)))""")
         self.page.reload()
@@ -498,7 +523,7 @@ class FrontendSmokeTest(unittest.TestCase):
             {'username': 'fixture_one', 'name': 'My Custom Seller'},
             {'username': 'secondlifeinc', 'name': 'My Second Life Name'},
         ])
-        self.assertEqual({s['username'] for s in sellers[2:]}, V4_SELLERS)
+        self.assertEqual({s['username'] for s in sellers[2:]}, V4_SELLERS | V5_SELLERS)
         workspaces = self.page.evaluate("JSON.parse(localStorage.getItem('debot.pageWorkspaces.v1'))")
         for workspace in workspaces.values():
             usernames = [row['seller'] for row in workspace['sellerRows']]
@@ -507,7 +532,7 @@ class FrontendSmokeTest(unittest.TestCase):
                 self.assertNotIn(removed, usernames)
         self.assertEqual(workspaces['tops']['sellerRows'][0]['results'][0]['url'], 'https://www.depop.com/products/keep/')
         self.assertEqual(requests, [])
-        self.assertEqual(self.page.locator('.seller-row-card').count(), 2 + len(V4_SELLERS) + len(RETAILER_NAMES))
+        self.assertEqual(self.page.locator('.seller-row-card').count(), 2 + len(V4_SELLERS | V5_SELLERS) + len(RETAILER_NAMES))
         self.assertEqual(self.errors, [])
 
     def test_queued_seller_shows_the_shared_rate_limit_countdown(self):

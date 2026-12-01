@@ -1,4 +1,4 @@
-export const DEFAULT_SELLER_ADDITIONS_VERSION = 4;
+export const DEFAULT_SELLER_ADDITIONS_VERSION = 5;
 const SELLER_UPDATE_BATCHES = [
   {
     version: 1,
@@ -42,6 +42,20 @@ const SELLER_UPDATE_BATCHES = [
       { name: 'Spot Marked X', username: 'spotmarkedx' },
       { name: 'Inkloom', username: 'inkloom' },
       { name: 'Width', username: 'width' },
+    ],
+  },
+  {
+    version: 5,
+    sellers: [
+      { name: 'Colin Clark', username: 'tabletopthrifts' },
+      { name: 'Ben Deleeuw', username: 'cultvrevaultshop' },
+      { name: 'Sweet Like Vintage', username: 'sweetlikevtg' },
+      { name: 'Ryder', username: 'wrldgarments' },
+      { name: 'C Drizzly', username: 'crown_clothing' },
+      { name: 'Rainy Finds', username: 'rainyfinds_' },
+      { name: 'Krown Vintage', username: 'krownvintage' },
+      { name: 'gmood_514', username: 'gmood_514' },
+      { name: 'Neat Stuff', username: 'outofcomission' },
     ],
   },
 ];
