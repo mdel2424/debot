@@ -8,7 +8,7 @@
             "args": ["${workspaceFolder}/start.py"],
             "windows": {
                 "command": "py",
-                "args": ["-3.13", "${workspaceFolder}/start.py"]
+                "args": ["${workspaceFolder}/start.py"]
             },
             "options": {
                 "cwd": "${workspaceFolder}"

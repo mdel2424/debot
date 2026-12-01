@@ -6,26 +6,40 @@ continue in the Python backend when the browser tab closes.
 
 ## Quick Start
 
-1. Install [Python 3.13](https://www.python.org/downloads/) and [Node.js 24 LTS](https://nodejs.org/en/download) with npm. Open a new terminal after installing. The launcher also accepts Python 3.12+ and Node 22.12+ or 20.19+ within Node 20.
+1. Install [Python 3.12 or 3.13](https://www.python.org/downloads/) and [Node.js 24 LTS](https://nodejs.org/en/download) with npm. Open a new terminal after installing. Node 22.12+ or 20.19+ within Node 20 also works.
 2. Clone or extract Debot, then open a terminal in the folder containing `start.py`.
 3. Run the command for your OS:
 
 ```powershell
 # Windows (PowerShell or Command Prompt)
-py -3.13 start.py
+py -3.12 start.py
 ```
 
 ```bash
 # macOS or Linux
-python3 start.py
+python3.12 start.py
 ```
 
-The launcher creates `.venv`, installs Python and Node dependencies plus Playwright Firefox, and opens Debot at the printed URL (usually <http://127.0.0.1:5173>). An occupied port gets a free replacement. You do not need to activate the virtualenv or install Firefox separately. The first run needs internet access. Use `Ctrl+C` to stop both servers; closing the browser leaves the servers running.
+Use `3.13` in the command if that is the version you installed. The launcher uses the selected Python to create `.venv` if it does not exist and reuses an existing `.venv`. It installs dependencies and Playwright Firefox, then opens Debot at the printed URL (usually <http://127.0.0.1:5173>). The first run needs internet access. Use `Ctrl+C` to stop both servers.
 
 - Append `--setup-only` to install without starting the app, or `--no-open` to start without opening a browser.
-- On Linux, if Firefox reports missing system libraries, run `python3 start.py --setup-only --with-deps`, then start normally. The [Playwright system dependency installer](https://playwright.dev/python/docs/browsers#install-system-dependencies) may ask for an administrator password.
-- If Linux reports that `ensurepip` or `venv` is unavailable, install the venv package for your Python interpreter (for example, `python3-venv` for the default Python on Debian or Ubuntu). If `.venv` was copied from another machine or no longer starts, rename it and rerun the launcher.
-- On macOS and Linux, `./start` is a shortcut. In VS Code, run **Start Debot** from **Terminal → Run Task**.
+- On Linux, if Firefox reports missing system libraries, append `--setup-only --with-deps` to your start command, then start normally. The [Playwright system dependency installer](https://playwright.dev/python/docs/browsers#install-system-dependencies) may ask for an administrator password.
+- If Linux reports that `ensurepip` or `venv` is unavailable, install the venv package for your interpreter (for example, `python3.12-venv` on Debian or Ubuntu distributions that package Python 3.12 separately).
+- On macOS and Linux, `./start` is a shortcut that invokes `python3` from your PATH. In VS Code, run **Start Debot** from **Terminal → Run Task**.
+
+### Rebuild a broken virtualenv
+
+If startup says `.venv` is missing its Python (for example, after removing
+Conda or copying the project to a new machine), open a fresh terminal in the repo.
+Move the old environment aside, then recreate it with your preferred Python:
+
+```bash
+mv .venv .venv.backup
+python3.12 start.py
+```
+
+In PowerShell, use `Rename-Item .venv .venv.backup` and `py -3.12 start.py`.
+This does not remove Debot's search cache or saved browser settings.
 
 The launcher wires Vite's `/api` proxy to the backend automatically. If starting
 Vite manually, set `DEBOT_BACKEND_URL` to override its default backend at
